@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Would Absolute Keys Say?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        #gameContainer {
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+        }
+        #title {
+            color: #f5c542;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        #subtitle {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        #keysContainer {
+            margin: 15px 0;
+        }
+        #keysCanvas {
+            max-width: 220px;
+        }
+        #statsRow {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 15px;
+        }
+        #score {
+            color: #0f0;
+            font-size: 22px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        #timerDisplay {
+            font-size: 22px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        .timer-ok { color: #0f0; }
+        .timer-warning { color: #ff0; }
+        .timer-danger { color: #f55; animation: pulse 0.3s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        #speedBonus {
+            color: #0ff;
+            font-size: 14px;
+            height: 20px;
+            margin-bottom: 10px;
+        }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 16px 20px;
+            margin: 8px 0;
+            font-size: 16px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #f5c542;
+            border-radius: 10px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            line-height: 1.3;
+        }
+        .option-btn:hover {
+            background: rgba(245, 197, 66, 0.3);
+            transform: scale(1.01);
+        }
+        .option-btn.correct {
+            background: rgba(0, 255, 0, 0.3);
+            border-color: #0f0;
+        }
+        .option-btn.wrong {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #f00;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            transform: none;
+        }
+        #gameOver {
+            display: none;
+            color: #fff;
+        }
+        #gameOver h2 {
+            color: #f55;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+        #finalScore {
+            color: #f5c542;
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        #finalScoreLabel {
+            color: #aaa;
+            font-size: 16px;
+        }
+        #restartBtn {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: #f5c542;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        #restartBtn:hover {
+            background: #ffd700;
+        }
+        #leaderboard {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.8);
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid #f5c542;
+            color: #fff;
+            font-size: 12px;
+            min-width: 160px;
+            text-align: left;
+        }
+        #leaderboard h3 {
+            color: #f5c542;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+        #leaderboard ol {
+            padding-left: 20px;
+            margin: 0;
+        }
+        #leaderboard li {
+            margin: 4px 0;
+        }
+        .record-score {
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+        }
+        #nameModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #f5c542;
+            text-align: center;
+            z-index: 100;
+        }
+        #nameModal h2 {
+            color: #f5c542;
+            margin-bottom: 10px;
+        }
+        #nameModal p {
+            color: #0f0;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        #nameModal input {
+            padding: 10px 15px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            width: 200px;
+            text-align: center;
+        }
+        #nameModal button {
+            padding: 10px 30px;
+            font-size: 18px;
+            background: #f5c542;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #difficulty {
+            color: #f5c542;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        @media (max-width: 500px) {
+            #leaderboard {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 20px;
+            }
+            #title {
+                font-size: 22px;
+            }
+            .option-btn {
+                font-size: 14px;
+                padding: 12px 15px;
+            }
+            #statsRow {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="leaderboard">
+        <h3>HIGH SCORES</h3>
+        <ol id="leaderboardList">
+            <li style="color:#888">Loading...</li>
+        </ol>
+    </div>
+
+    <div id="gameContainer">
+        <div id="title">What Would Absolute Keys Say?</div>
+        <div id="subtitle">Pick the most ABSOLUTE statement</div>
+
+        <div id="keysContainer">
+            <canvas id="keysCanvas" width="240" height="230"></canvas>
+        </div>
+
+        <div id="difficulty"></div>
+        <div id="statsRow">
+            <div id="score">Score: 0</div>
+            <div id="timerDisplay" class="timer-ok">10.0s</div>
+        </div>
+        <div id="speedBonus"></div>
+
+        <div id="gamePlay">
+            <button class="option-btn" id="option1"></button>
+            <button class="option-btn" id="option2"></button>
+            <button class="option-btn" id="option3"></button>
+            <button class="option-btn" id="option4"></button>
+        </div>
+
+        <div id="gameOver">
+            <h2>WRONG!</h2>
+            <p>Absolute Keys would NEVER say that mild nonsense.</p>
+            <div id="finalScore">0</div>
+            <div id="finalScoreLabel">points</div>
+            <button id="restartBtn">TRY AGAIN</button>
+        </div>
+    </div>
+
+    <div id="nameModal">
+        <h2>NEW HIGH SCORE!</h2>
+        <p id="newScoreDisplay">0 points</p>
+        <input type="text" id="playerName" placeholder="Enter your name" maxlength="12">
+        <br>
+        <button id="submitName">SUBMIT</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('keysCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Leaderboard
+        const JSONBIN_API_KEY = '$2a$10$bwd8sBLymHSBFJlo1gOqQ.ybCoTf2qCoIaK8dDl4bOWRupbufmyT2';
+        const JSONBIN_BIN_ID = '6995d87143b1c97be988d60f';
+        let leaderboard = [];
+
+        // Game state
+        let score = 0;
+        let streak = 0;
+        let currentQuestion = null;
+        let gameActive = true;
+        let keysMood = 'neutral';
+        let frameCount = 0;
+
+        // Timer
+        let timeLeft = 10;
+        let timerInterval = null;
+        let questionStartTime = 0;
+        const BASE_TIME = 10; // seconds
+
+        // Questions with 4 levels: [mild, moderate, strong, ABSOLUTE]
+        const questions = [
+            {
+                topic: "refs",
+                levels: [
+                    "That call was questionable",
+                    "That was a bad call by the refs",
+                    "The refs really blew that call",
+                    "Those are THE WORST REFS in the HISTORY of professional sports"
+                ]
+            },
+            {
+                topic: "restaurant",
+                levels: [
+                    "That restaurant was okay",
+                    "I'm not a big fan of that restaurant",
+                    "That restaurant was pretty bad",
+                    "That place is absolutely DISGUSTING, the worst food in my ENTIRE life"
+                ]
+            },
+            {
+                topic: "weather",
+                levels: [
+                    "The weather isn't great today",
+                    "The weather is kind of bad today",
+                    "The weather is really bad today",
+                    "This is the WORST weather this city has EVER seen, absolutely unbearable"
+                ]
+            },
+            {
+                topic: "movie",
+                levels: [
+                    "That movie wasn't my favorite",
+                    "That movie was disappointing",
+                    "That movie was really bad",
+                    "That was the WORST movie EVER made, a complete disgrace to cinema"
+                ]
+            },
+            {
+                topic: "player",
+                levels: [
+                    "He had an off game",
+                    "He's not the best player",
+                    "He played really poorly",
+                    "He is absolutely TERRIBLE, the worst player to EVER step on that field"
+                ]
+            },
+            {
+                topic: "traffic",
+                levels: [
+                    "Traffic was a bit slow",
+                    "Traffic was pretty bad",
+                    "Traffic was really frustrating",
+                    "That was the WORST traffic jam in HISTORY, completely unacceptable"
+                ]
+            },
+            {
+                topic: "service",
+                levels: [
+                    "The service was a bit slow",
+                    "The service wasn't great",
+                    "The service was really poor",
+                    "That waiter was the MOST incompetent person I have EVER encountered"
+                ]
+            },
+            {
+                topic: "song",
+                levels: [
+                    "That song isn't for me",
+                    "I don't love that song",
+                    "That song is pretty bad",
+                    "That is the WORST song ever recorded, an absolute assault on my ears"
+                ]
+            },
+            {
+                topic: "price",
+                levels: [
+                    "That's a bit pricey",
+                    "That's an expensive price",
+                    "That price is ridiculous",
+                    "That is highway ROBBERY, the most ridiculous price I've EVER seen"
+                ]
+            },
+            {
+                topic: "pizza",
+                levels: [
+                    "The pizza was lukewarm",
+                    "The pizza was cold",
+                    "The pizza was really disappointing",
+                    "That was the WORST pizza in the ENTIRE WORLD, completely inedible garbage"
+                ]
+            },
+            {
+                topic: "decision",
+                levels: [
+                    "That wasn't the best decision",
+                    "He made a mistake there",
+                    "That was a really bad decision",
+                    "That was the DUMBEST decision in the history of mankind"
+                ]
+            },
+            {
+                topic: "tired",
+                levels: [
+                    "I'm a little tired",
+                    "I'm pretty tired",
+                    "I'm really exhausted",
+                    "I am MORE exhausted than any human has EVER been"
+                ]
+            },
+            {
+                topic: "test",
+                levels: [
+                    "That test was tricky",
+                    "That test was hard",
+                    "That test was really difficult",
+                    "That was the HARDEST test ever created, absolutely impossible"
+                ]
+            },
+            {
+                topic: "crowded",
+                levels: [
+                    "It's a bit busy here",
+                    "It's pretty crowded here",
+                    "It's really packed here",
+                    "This is the MOST packed place in the ENTIRE UNIVERSE"
+                ]
+            },
+            {
+                topic: "line",
+                levels: [
+                    "The line is a bit long",
+                    "The line is pretty long",
+                    "The line is really long",
+                    "This is the LONGEST line that has EVER existed in human history"
+                ]
+            },
+            {
+                topic: "battery",
+                levels: [
+                    "My battery is low",
+                    "My phone battery died",
+                    "This battery drains so fast",
+                    "This phone has the WORST battery life of ANY device ever manufactured"
+                ]
+            },
+            {
+                topic: "joke",
+                levels: [
+                    "That joke didn't land",
+                    "That joke wasn't funny",
+                    "That joke was really bad",
+                    "That was the LEAST funny thing any person has EVER said"
+                ]
+            },
+            {
+                topic: "hotel",
+                levels: [
+                    "The hotel room was cozy",
+                    "The hotel room was small",
+                    "The hotel room was really cramped",
+                    "That was the SMALLEST room in the history of hotels, basically a closet"
+                ]
+            },
+            {
+                topic: "hungry",
+                levels: [
+                    "I could eat something",
+                    "I'm kind of hungry",
+                    "I'm really hungry",
+                    "I am STARVING, more hungry than anyone has EVER been"
+                ]
+            },
+            {
+                topic: "team",
+                levels: [
+                    "The team didn't play well",
+                    "The team played poorly",
+                    "The team played really badly",
+                    "That was the WORST performance by any team in the history of sports"
+                ]
+            },
+            {
+                topic: "coffee",
+                levels: [
+                    "This coffee is strong",
+                    "This coffee is a bit bitter",
+                    "This coffee is really bitter",
+                    "This is the WORST coffee ever made, absolutely undrinkable"
+                ]
+            },
+            {
+                topic: "hot",
+                levels: [
+                    "It's warm outside",
+                    "It's pretty hot outside",
+                    "It's really hot outside",
+                    "This is the HOTTEST day in recorded history, surface of the sun levels"
+                ]
+            },
+            {
+                topic: "meeting",
+                levels: [
+                    "That meeting ran long",
+                    "That was a long meeting",
+                    "That meeting dragged on forever",
+                    "That was the LONGEST most POINTLESS meeting in corporate history"
+                ]
+            },
+            {
+                topic: "wifi",
+                levels: [
+                    "The Wi-Fi is a bit spotty",
+                    "The Wi-Fi is slow",
+                    "The Wi-Fi is really slow",
+                    "This is the SLOWEST internet connection in the ENTIRE WORLD"
+                ]
+            },
+            {
+                topic: "loud",
+                levels: [
+                    "He's a bit loud",
+                    "He's kind of loud",
+                    "He's really loud",
+                    "He is the LOUDEST most OBNOXIOUS person to EVER exist"
+                ]
+            },
+            {
+                topic: "car",
+                levels: [
+                    "That car has some miles on it",
+                    "That's an old car",
+                    "That car is really old",
+                    "That car is an ANCIENT piece of junk, belongs in a museum"
+                ]
+            },
+            {
+                topic: "boss",
+                levels: [
+                    "The boss seems stressed",
+                    "The boss seemed upset",
+                    "The boss was really angry",
+                    "The boss is on an ABSOLUTE RAMPAGE, worst mood I've EVER seen"
+                ]
+            },
+            {
+                topic: "take",
+                levels: [
+                    "I see it differently",
+                    "I disagree with that take",
+                    "That's a really bad take",
+                    "That is the WORST take in the history of opinions, absolutely braindead"
+                ]
+            },
+            {
+                topic: "loss",
+                levels: [
+                    "That was a tough loss",
+                    "That loss really hurt",
+                    "That was a devastating loss",
+                    "That was the most DEVASTATING loss in sports history, a complete DISASTER"
+                ]
+            },
+            {
+                topic: "parking",
+                levels: [
+                    "Parking was tricky",
+                    "Parking was difficult",
+                    "Parking was a real pain",
+                    "That parking situation was an absolute NIGHTMARE, worst layout EVER designed"
+                ]
+            }
+        ];
+
+        async function initLeaderboard() {
+            try {
+                await loadLeaderboard();
+            } catch (error) {
+                console.error('Error initializing leaderboard:', error);
+            }
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+                    headers: { 'X-Master-Key': JSONBIN_API_KEY }
+                });
+                const data = await response.json();
+                leaderboard = data.record.leaderboard || [];
+                updateLeaderboardDisplay();
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+                leaderboard = [];
+                updateLeaderboardDisplay();
+            }
+        }
+
+        async function saveLeaderboard() {
+            try {
+                await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': JSONBIN_API_KEY
+                    },
+                    body: JSON.stringify({ leaderboard: leaderboard })
+                });
+            } catch (error) {
+                console.error('Error saving leaderboard:', error);
+            }
+        }
+
+        function updateLeaderboardDisplay() {
+            const list = document.getElementById('leaderboardList');
+            list.innerHTML = '';
+            const top5 = leaderboard.slice(0, 5);
+            if (top5.length === 0) {
+                list.innerHTML = '<li style="color:#888">No records yet!</li>';
+                return;
+            }
+            top5.forEach(entry => {
+                const li = document.createElement('li');
+                li.innerHTML = `${entry.name}: <span class="record-score">${entry.score}</span>`;
+                list.appendChild(li);
+            });
+        }
+
+        function checkNewRecord(newScore) {
+            if (newScore === 0) return false;
+            if (leaderboard.length < 5) return true;
+            return newScore > leaderboard[leaderboard.length - 1].score;
+        }
+
+        async function addToLeaderboard(name, newScore) {
+            leaderboard.push({ name, score: newScore, date: Date.now() });
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 10);
+            await saveLeaderboard();
+            updateLeaderboardDisplay();
+        }
+
+        function drawKeys() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const bounce = Math.sin(frameCount * 0.08) * 3;
+            const x = 100;
+            const y = 110 + bounce;
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.beginPath();
+            ctx.ellipse(x, 210, 70, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Piano body
+            const keyWidth = 22;
+            const keyHeight = 90;
+            const blackKeyHeight = 55;
+            const totalWidth = keyWidth * 7;
+            const startX = x - totalWidth / 2;
+
+            ctx.fillStyle = '#2a2a2a';
+            ctx.beginPath();
+            ctx.roundRect(startX - 8, y - 50, totalWidth + 16, keyHeight + 20, 8);
+            ctx.fill();
+
+            // White keys
+            for (let i = 0; i < 7; i++) {
+                const kx = startX + i * keyWidth;
+                ctx.fillStyle = '#fefefe';
+                ctx.strokeStyle = '#aaa';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(kx + 1, y - 45, keyWidth - 2, keyHeight, [0, 0, 4, 4]);
+                ctx.fill();
+                ctx.stroke();
+
+                const keyGrad = ctx.createLinearGradient(kx, y - 45, kx, y - 45 + keyHeight);
+                keyGrad.addColorStop(0, 'rgba(255,255,255,0.3)');
+                keyGrad.addColorStop(0.7, 'rgba(0,0,0,0)');
+                keyGrad.addColorStop(1, 'rgba(0,0,0,0.1)');
+                ctx.fillStyle = keyGrad;
+                ctx.fill();
+            }
+
+            // Black keys
+            const blackKeyPositions = [0.7, 1.7, 3.7, 4.7, 5.7];
+            for (let pos of blackKeyPositions) {
+                const bx = startX + pos * keyWidth - 6;
+                ctx.fillStyle = '#1a1a1a';
+                ctx.beginPath();
+                ctx.roundRect(bx, y - 45, 14, blackKeyHeight, [0, 0, 3, 3]);
+                ctx.fill();
+            }
+
+            // Face
+            const faceY = y + 15;
+
+            ctx.fillStyle = 'rgba(255, 150, 150, 0.5)';
+            ctx.beginPath();
+            ctx.ellipse(x - 28, faceY + 5, 8, 6, 0, 0, Math.PI * 2);
+            ctx.ellipse(x + 28, faceY + 5, 8, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (keysMood === 'angry') {
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x - 25, faceY - 18);
+                ctx.lineTo(x - 12, faceY - 12);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x + 25, faceY - 18);
+                ctx.lineTo(x + 12, faceY - 12);
+                ctx.stroke();
+
+                ctx.fillStyle = '#222';
+                ctx.beginPath();
+                ctx.ellipse(x - 18, faceY - 5, 6, 7, 0, 0, Math.PI * 2);
+                ctx.ellipse(x + 18, faceY - 5, 6, 7, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#1a0505';
+                ctx.beginPath();
+                ctx.ellipse(x, faceY + 18, 12, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 60, 60, 0.6)';
+                ctx.beginPath();
+                ctx.ellipse(x - 28, faceY + 5, 8, 6, 0, 0, Math.PI * 2);
+                ctx.ellipse(x + 28, faceY + 5, 8, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+            } else if (keysMood === 'happy') {
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(x - 18, faceY - 5, 8, Math.PI * 1.15, Math.PI * 1.85);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x + 18, faceY - 5, 8, Math.PI * 1.15, Math.PI * 1.85);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(x, faceY + 12, 14, 0.2, Math.PI - 0.2);
+                ctx.stroke();
+
+                ctx.font = '16px Arial';
+                ctx.fillText('✨', x - 55, faceY - 20);
+                ctx.fillText('✨', x + 42, faceY - 15);
+
+            } else {
+                ctx.fillStyle = '#222';
+                ctx.beginPath();
+                ctx.ellipse(x - 15, faceY - 8, 6, 7, 0, 0, Math.PI * 2);
+                ctx.ellipse(x + 20, faceY - 8, 6, 7, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(x - 13, faceY - 10, 2, 0, Math.PI * 2);
+                ctx.arc(x + 22, faceY - 10, 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x + 12, faceY - 18);
+                ctx.quadraticCurveTo(x + 20, faceY - 23, x + 28, faceY - 18);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x - 5, faceY + 15);
+                ctx.quadraticCurveTo(x + 5, faceY + 19, x + 12, faceY + 13);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.strokeStyle = '#bbb';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(x + 50, faceY - 30, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x + 60, faceY - 45, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x + 72, faceY - 62, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Arms
+            ctx.fillStyle = '#fefefe';
+            ctx.strokeStyle = '#888';
+            ctx.lineWidth = 2;
+
+            if (keysMood === 'neutral') {
+                ctx.beginPath();
+                ctx.ellipse(x - 75, y + 20, 10, 8, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(x + 50, y + 5);
+                ctx.rotate(-0.6);
+                ctx.beginPath();
+                ctx.roundRect(-5, -25, 10, 25, 4);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(0, -30, 9, 7, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+            } else if (keysMood === 'happy') {
+                ctx.save();
+                ctx.translate(x - 70, y);
+                ctx.rotate(-0.6);
+                ctx.beginPath();
+                ctx.roundRect(-5, -22, 10, 22, 4);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(0, -28, 9, 7, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(x + 70, y);
+                ctx.rotate(0.6);
+                ctx.beginPath();
+                ctx.roundRect(-5, -22, 10, 22, 4);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(0, -28, 9, 7, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+            } else {
+                ctx.beginPath();
+                ctx.ellipse(x - 75, y + 20, 11, 9, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(x + 75, y + 20, 11, 9, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Feet
+            ctx.fillStyle = '#fefefe';
+            ctx.strokeStyle = '#888';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(x - 25, y + 58, 12, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(x + 25, y + 58, 12, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            frameCount++;
+        }
+
+        function getDifficulty() {
+            // Difficulty increases with streak
+            if (streak < 3) return 'easy';
+            if (streak < 6) return 'medium';
+            if (streak < 10) return 'hard';
+            return 'extreme';
+        }
+
+        function getRandomQuestion() {
+            const q = questions[Math.floor(Math.random() * questions.length)];
+            const difficulty = getDifficulty();
+
+            let indices;
+            if (difficulty === 'easy') {
+                // Use levels 0, 1, 2, 3 (all spread out)
+                indices = [0, 1, 2, 3];
+            } else if (difficulty === 'medium') {
+                // Use levels 1, 2, 2.5, 3 (closer together)
+                indices = [1, 2, 2, 3]; // duplicate level 2 replaced with randomized selection
+                indices = [0, 2, 2, 3].sort(() => Math.random() - 0.5).slice(0, 4);
+                indices = [1, 2, 3, 3];
+            } else if (difficulty === 'hard') {
+                // Use levels 2, 2, 3, 3 (very close)
+                indices = [1, 2, 3, 3];
+            } else {
+                // Extreme - all close to absolute
+                indices = [2, 2, 3, 3];
+            }
+
+            // Create options array with level indices for tracking
+            let options = indices.map((levelIdx, i) => ({
+                text: q.levels[Math.min(levelIdx, 3)],
+                level: Math.min(levelIdx, 3)
+            }));
+
+            // Shuffle options
+            options = options.sort(() => Math.random() - 0.5);
+
+            // Find the index of the most absolute option (level 3)
+            let correctIndex = options.findIndex(o => o.level === 3);
+
+            // If no level 3 (shouldn't happen), pick highest
+            if (correctIndex === -1) {
+                let maxLevel = Math.max(...options.map(o => o.level));
+                correctIndex = options.findIndex(o => o.level === maxLevel);
+            }
+
+            return {
+                options: options.map(o => o.text),
+                correctIndex: correctIndex,
+                topic: q.topic
+            };
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timerDisplay');
+            display.textContent = timeLeft.toFixed(1) + 's';
+
+            if (timeLeft > 5) {
+                display.className = 'timer-ok';
+            } else if (timeLeft > 2) {
+                display.className = 'timer-warning';
+            } else {
+                display.className = 'timer-danger';
+            }
+        }
+
+        function startTimer() {
+            questionStartTime = performance.now();
+            timeLeft = BASE_TIME;
+            updateTimerDisplay();
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateTimerDisplay();
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                } else {
+                    updateTimerDisplay();
+                }
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function handleTimeout() {
+            if (!gameActive) return;
+            gameActive = false;
+            keysMood = 'angry';
+
+            // Disable all buttons and show correct answer
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById('option' + i);
+                btn.disabled = true;
+                if (i - 1 === currentQuestion.correctIndex) {
+                    btn.classList.add('correct');
+                }
+            }
+
+            document.getElementById('speedBonus').textContent = "TIME'S UP!";
+            document.getElementById('speedBonus').style.color = '#f55';
+
+            setTimeout(() => {
+                document.getElementById('gamePlay').style.display = 'none';
+                document.getElementById('gameOver').style.display = 'block';
+                document.getElementById('finalScore').textContent = score;
+
+                setTimeout(async () => {
+                    await loadLeaderboard();
+                    if (checkNewRecord(score)) {
+                        document.getElementById('newScoreDisplay').textContent = `${score} points`;
+                        document.getElementById('nameModal').style.display = 'block';
+                        document.getElementById('playerName').focus();
+                    }
+                }, 500);
+            }, 1500);
+        }
+
+        function calculateSpeedBonus() {
+            const elapsed = (performance.now() - questionStartTime) / 1000;
+            const remaining = BASE_TIME - elapsed;
+
+            if (remaining >= 8) return 50;  // Super fast
+            if (remaining >= 6) return 30;  // Fast
+            if (remaining >= 4) return 15;  // Quick
+            if (remaining >= 2) return 5;   // Normal
+            return 0;                        // Slow
+        }
+
+        function loadQuestion() {
+            currentQuestion = getRandomQuestion();
+
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById('option' + i);
+                btn.textContent = currentQuestion.options[i - 1];
+                btn.className = 'option-btn';
+                btn.disabled = false;
+            }
+
+            const difficulty = getDifficulty();
+            const diffDisplay = document.getElementById('difficulty');
+            if (difficulty === 'easy') diffDisplay.textContent = '';
+            else if (difficulty === 'medium') diffDisplay.textContent = '⚡ Getting Harder';
+            else if (difficulty === 'hard') diffDisplay.textContent = '🔥 Hard Mode';
+            else diffDisplay.textContent = '💀 EXTREME';
+
+            document.getElementById('speedBonus').textContent = '';
+            document.getElementById('speedBonus').style.color = '#0ff';
+
+            keysMood = 'neutral';
+            startTimer();
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (!gameActive) return;
+
+            stopTimer();
+            const speedBonus = calculateSpeedBonus();
+
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('option' + i).disabled = true;
+            }
+
+            const selectedBtn = document.getElementById('option' + (selectedIndex + 1));
+
+            if (selectedIndex === currentQuestion.correctIndex) {
+                // Correct!
+                streak++;
+                const basePoints = 10;
+                const streakBonus = streak * 2;
+                const totalPoints = basePoints + streakBonus + speedBonus;
+                score += totalPoints;
+
+                document.getElementById('score').textContent = `Score: ${score}`;
+                selectedBtn.classList.add('correct');
+
+                let bonusText = `+${totalPoints}`;
+                if (speedBonus > 0) bonusText += ` (${speedBonus} speed bonus!)`;
+                document.getElementById('speedBonus').textContent = bonusText;
+
+                keysMood = 'happy';
+                setTimeout(loadQuestion, 1200);
+
+            } else {
+                // Wrong!
+                gameActive = false;
+                selectedBtn.classList.add('wrong');
+
+                // Show correct answer
+                document.getElementById('option' + (currentQuestion.correctIndex + 1)).classList.add('correct');
+
+                keysMood = 'angry';
+
+                setTimeout(() => {
+                    document.getElementById('gamePlay').style.display = 'none';
+                    document.getElementById('gameOver').style.display = 'block';
+                    document.getElementById('finalScore').textContent = score;
+
+                    setTimeout(async () => {
+                        await loadLeaderboard();
+                        if (checkNewRecord(score)) {
+                            document.getElementById('newScoreDisplay').textContent = `${score} points`;
+                            document.getElementById('nameModal').style.display = 'block';
+                            document.getElementById('playerName').focus();
+                        }
+                    }, 500);
+                }, 1500);
+            }
+        }
+
+        // Event listeners
+        for (let i = 1; i <= 4; i++) {
+            document.getElementById('option' + i).addEventListener('click', () => handleAnswer(i - 1));
+        }
+
+        document.getElementById('submitName').addEventListener('click', async () => {
+            const name = document.getElementById('playerName').value.trim() || 'Anonymous';
+            await addToLeaderboard(name, score);
+            document.getElementById('nameModal').style.display = 'none';
+        });
+
+        document.getElementById('playerName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('submitName').click();
+        });
+
+        document.getElementById('restartBtn').addEventListener('click', async () => {
+            score = 0;
+            streak = 0;
+            gameActive = true;
+            document.getElementById('score').textContent = 'Score: 0';
+            document.getElementById('gamePlay').style.display = 'block';
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('playerName').value = '';
+            document.getElementById('difficulty').textContent = '';
+            await loadLeaderboard();
+            loadQuestion();
+        });
+
+        // Animation loop
+        function animate() {
+            drawKeys();
+            requestAnimationFrame(animate);
+        }
+
+        // Initialize
+        initLeaderboard();
+        loadQuestion();
+        animate();
+    </script>
+</body>
+</html>
